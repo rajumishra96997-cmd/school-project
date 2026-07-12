@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#6366f1" />
+  <meta name="description" content="Complete offline study management app with Pomodoro timer, subjects, backlogs, and analytics" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Study Manager" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="msapplication-TileColor" content="#6366f1" />
+  <meta name="msapplication-TileImage" content="icons/icon-144.png" />
+  <title>Study Manager</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header id="app-header">
+      <h1 id="screen-title">Dashboard</h1>
+    </header>
+
+    <!-- Screen Container -->
+    <main id="screen-container">
+
+      <!-- ==================== SCREEN 1: DASHBOARD ==================== -->
+      <section id="screen-dashboard" class="screen active">
+        <div class="stats-grid">
+          <div class="stat-card accent-1">
+            <div class="stat-icon">⏱</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dash-study-time">0h 0m</span>
+              <span class="stat-label">Today's Study</span>
+            </div>
+          </div>
+          <div class="stat-card accent-2">
+            <div class="stat-icon">🎯</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dash-goal-progress">0%</span>
+              <span class="stat-label">Goal Progress</span>
+            </div>
+          </div>
+          <div class="stat-card accent-3">
+            <div class="stat-icon">🍅</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dash-pomodoro">No session</span>
+              <span class="stat-label">Pomodoro</span>
+            </div>
+          </div>
+          <div class="stat-card accent-4">
+            <div class="stat-icon">📋</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dash-backlogs">0</span>
+              <span class="stat-label">Pending Backlogs</span>
+            </div>
+          </div>
+          <div class="stat-card accent-5">
+            <div class="stat-icon">📖</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dash-chapters">0</span>
+              <span class="stat-label">Chapters Done</span>
+            </div>
+          </div>
+          <div class="stat-card accent-6">
+            <div class="stat-icon">🔥</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dash-streak">0 days</span>
+              <span class="stat-label">Study Streak</span>
+            </div>
+          </div>
+        </div>
+        <h3 class="section-title">Quick Actions</h3>
+        <div class="quick-actions">
+          <button class="action-btn" onclick="App.navigate('sessions')">
+            <span class="action-icon">📚</span> Start Study
+          </button>
+          <button class="action-btn" onclick="App.navigate('pomodoro')">
+            <span class="action-icon">🍅</span> Start Pomodoro
+          </button>
+          <button class="action-btn" onclick="App.navigate('subjects'); setTimeout(()=>Subjects.showAddChapter(),100)">
+            <span class="action-icon">📖</span> Add Chapter
+          </button>
+          <button class="action-btn" onclick="App.navigate('backlogs'); setTimeout(()=>Backlogs.showAddModal(),100)">
+            <span class="action-icon">📋</span> Add Backlog
+          </button>
+        </div>
+        <h3 class="section-title">Recent Activity</h3>
+        <div id="dash-recent-activity" class="activity-list">
+          <p class="empty-state">No recent activity yet. Start studying!</p>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 2: STUDY SESSIONS ==================== -->
+      <section id="screen-sessions" class="screen">
+        <div id="session-timer-panel" class="timer-panel">
+          <div class="timer-display">
+            <span id="session-timer">00:00:00</span>
+          </div>
+          <div class="timer-controls">
+            <button class="btn btn-primary" id="session-start-btn" onclick="Sessions.toggleTimer()">Start</button>
+            <button class="btn btn-secondary" id="session-pause-btn" onclick="Sessions.pauseTimer()" disabled>Pause</button>
+            <button class="btn btn-danger" id="session-stop-btn" onclick="Sessions.stopTimer()" disabled>Stop</button>
+          </div>
+          <div class="session-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Subject</label>
+                <select id="session-subject" onchange="Sessions.onSubjectChange()">
+                  <option value="">Select Subject</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Chapter</label>
+                <select id="session-chapter">
+                  <option value="">Select Chapter</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Session Notes</label>
+              <textarea id="session-notes" rows="3" placeholder="Notes about this session..."></textarea>
+            </div>
+          </div>
+        </div>
+        <h3 class="section-title">Session History</h3>
+        <div class="filter-bar">
+          <select id="session-history-filter" onchange="Sessions.renderHistory()">
+            <option value="all">All Subjects</option>
+          </select>
+          <span id="session-total-time" class="total-badge">Total: 0h 0m</span>
+        </div>
+        <div id="session-history-list" class="list-container">
+          <p class="empty-state">No study sessions yet.</p>
+        </div>
+        <div id="session-subject-stats" class="stats-section">
+          <h3 class="section-title">Study Time per Subject</h3>
+          <div id="session-subject-bars"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 3: POMODORO TIMER ==================== -->
+      <section id="screen-pomodoro" class="screen">
+        <div class="pomodoro-container">
+          <div class="pomodoro-circle" id="pomodoro-circle">
+            <div class="pomodoro-phase" id="pomodoro-phase-label">Focus</div>
+            <div class="pomodoro-time" id="pomodoro-time">25:00</div>
+            <div class="pomodoro-session-count" id="pomodoro-session-count">Session 1</div>
+          </div>
+          <div class="pomodoro-controls">
+            <button class="btn btn-primary btn-lg" id="pomo-start-btn" onclick="Pomodoro.toggle()">Start</button>
+            <button class="btn btn-secondary" id="pomo-reset-btn" onclick="Pomodoro.reset()">Reset</button>
+            <button class="btn btn-secondary" id="pomo-skip-btn" onclick="Pomodoro.skip()">Skip</button>
+          </div>
+          <div class="pomodoro-settings-mini">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Focus (min)</label>
+                <input type="number" id="pomo-focus-time" value="25" min="1" max="120" onchange="Pomodoro.updateSettings()" />
+              </div>
+              <div class="form-group">
+                <label>Break (min)</label>
+                <input type="number" id="pomo-break-time" value="5" min="1" max="30" onchange="Pomodoro.updateSettings()" />
+              </div>
+              <div class="form-group">
+                <label>Long Break (min)</label>
+                <input type="number" id="pomo-long-break" value="15" min="1" max="60" onchange="Pomodoro.updateSettings()" />
+              </div>
+            </div>
+            <div class="form-row">
+              <label class="checkbox-label">
+                <input type="checkbox" id="pomo-auto-next" checked /> Auto-start next session
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="pomo-sound" checked /> Sound alert
+              </label>
+            </div>
+          </div>
+          <h3 class="section-title">Pomodoro History</h3>
+          <div id="pomodoro-history-list" class="list-container">
+            <p class="empty-state">No pomodoro sessions yet.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 4: SUBJECTS & CHAPTERS ==================== -->
+      <section id="screen-subjects" class="screen">
+        <div class="screen-toolbar">
+          <button class="btn btn-primary" onclick="Subjects.showAddSubject()">+ Add Subject</button>
+          <button class="btn btn-secondary" onclick="Subjects.showAddChapter()">+ Add Chapter</button>
+          <input type="text" class="search-input" id="subjects-search" placeholder="Search chapters..." oninput="Subjects.filterChapters()" />
+        </div>
+        <div id="subjects-list" class="subjects-container">
+          <p class="empty-state">No subjects yet. Add your first subject!</p>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 5: BACKLOG MANAGER ==================== -->
+      <section id="screen-backlogs" class="screen">
+        <div class="screen-toolbar">
+          <button class="btn btn-primary" onclick="Backlogs.showAddModal()">+ Add Backlog</button>
+          <div class="filter-group">
+            <select id="backlog-filter-status" onchange="Backlogs.render()">
+              <option value="all">All Status</option>
+              <option value="pending">Pending</option>
+              <option value="in-progress">In Progress</option>
+              <option value="completed">Completed</option>
+            </select>
+            <select id="backlog-filter-priority" onchange="Backlogs.render()">
+              <option value="all">All Priorities</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <input type="text" class="search-input" id="backlog-search" placeholder="Search backlogs..." oninput="Backlogs.render()" />
+        </div>
+        <div id="backlogs-list" class="list-container">
+          <p class="empty-state">No backlogs yet. Add your first backlog!</p>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 6: ANALYTICS & REPORTS ==================== -->
+      <section id="screen-analytics" class="screen">
+        <div class="analytics-tabs">
+          <button class="tab-btn active" onclick="Analytics.switchTab('daily')">Daily</button>
+          <button class="tab-btn" onclick="Analytics.switchTab('weekly')">Weekly</button>
+          <button class="tab-btn" onclick="Analytics.switchTab('monthly')">Monthly</button>
+        </div>
+        <div id="analytics-content">
+          <div class="analytics-grid">
+            <div class="analytics-card">
+              <h4>Study Time</h4>
+              <div id="analytics-study-chart" class="bar-chart"></div>
+            </div>
+            <div class="analytics-card">
+              <h4>Subject-wise Hours</h4>
+              <div id="analytics-subject-chart" class="bar-chart"></div>
+            </div>
+            <div class="analytics-card">
+              <h4>Completed Chapters</h4>
+              <span class="big-number" id="analytics-chapters-done">0</span>
+            </div>
+            <div class="analytics-card">
+              <h4>Pending Backlogs</h4>
+              <span class="big-number" id="analytics-pending">0</span>
+            </div>
+            <div class="analytics-card">
+              <h4>Pomodoro Sessions</h4>
+              <span class="big-number" id="analytics-pomo-count">0</span>
+            </div>
+            <div class="analytics-card">
+              <h4>Longest Streak</h4>
+              <span class="big-number" id="analytics-streak">0 days</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 7: IMPORT/EXPORT & BACKUP ==================== -->
+      <section id="screen-backup" class="screen">
+        <div class="backup-actions">
+          <div class="backup-card">
+            <h3>📤 Export Database (JSON)</h3>
+            <p>Export complete database as JSON file</p>
+            <button class="btn btn-primary" onclick="Backup.exportJSON()">Export JSON</button>
+          </div>
+          <div class="backup-card">
+            <h3>📥 Import Database</h3>
+            <p>Import data from a JSON backup file</p>
+            <input type="file" id="import-file" accept=".json" style="display:none" onchange="Backup.importJSON(event)" />
+            <button class="btn btn-primary" onclick="document.getElementById('import-file').click()">Import JSON</button>
+          </div>
+          <div class="backup-card">
+            <h3>💾 Backup Local Database</h3>
+            <p>Create a local backup copy of your data</p>
+            <button class="btn btn-secondary" onclick="Backup.createBackup()">Create Backup</button>
+          </div>
+          <div class="backup-card">
+            <h3>🔄 Restore Backup</h3>
+            <p>Restore from a previously created backup</p>
+            <button class="btn btn-secondary" onclick="Backup.restoreBackup()">Restore Backup</button>
+          </div>
+          <div class="backup-card">
+            <h3>📊 Export CSV</h3>
+            <p>Export study sessions as CSV spreadsheet</p>
+            <button class="btn btn-secondary" onclick="Backup.exportCSV()">Export CSV</button>
+          </div>
+          <div class="backup-card">
+            <h3>📄 Export Study Report</h3>
+            <p>Generate and download a study report</p>
+            <button class="btn btn-secondary" onclick="Backup.exportReport()">Export Report</button>
+          </div>
+          <div class="backup-card">
+            <h3>📕 Export as PDF</h3>
+            <p>Generate a formatted PDF study report</p>
+            <button class="btn btn-primary" onclick="Backup.exportPDF()">Export PDF</button>
+          </div>
+          <div class="backup-card">
+            <h3>📤 Share Backup</h3>
+            <p>Share your backup file via email or apps</p>
+            <button class="btn btn-secondary" onclick="Backup.shareBackup()">Share Backup</button>
+          </div>
+        </div>
+        <div id="backup-status" class="status-bar"></div>
+      </section>
+
+      <!-- ==================== SCREEN 8: SETTINGS ==================== -->
+      <section id="screen-settings" class="screen">
+        <div class="settings-list">
+          <div class="settings-group">
+            <h3>Pomodoro Defaults</h3>
+            <div class="setting-item">
+              <label>Default Focus Time (min)</label>
+              <input type="number" id="setting-focus" value="25" min="1" max="120" onchange="Settings.save()" />
+            </div>
+            <div class="setting-item">
+              <label>Default Break Time (min)</label>
+              <input type="number" id="setting-break" value="5" min="1" max="60" onchange="Settings.save()" />
+            </div>
+            <div class="setting-item">
+              <label>Default Long Break (min)</label>
+              <input type="number" id="setting-long-break" value="15" min="1" max="60" onchange="Settings.save()" />
+            </div>
+          </div>
+          <div class="settings-group">
+            <h3>Notifications</h3>
+            <div class="setting-item">
+              <label>Enable Notifications</label>
+              <label class="switch">
+                <input type="checkbox" id="setting-notifications" onchange="Settings.toggleNotifications()" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+          <div class="settings-group">
+            <h3>Appearance</h3>
+            <div class="setting-item">
+              <label>Dark Mode</label>
+              <label class="switch">
+                <input type="checkbox" id="setting-dark-mode" onchange="Settings.toggleTheme()" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+          <div class="settings-group">
+            <h3>Daily Goal</h3>
+            <div class="setting-item">
+              <label>Daily Study Goal (hours)</label>
+              <input type="number" id="setting-daily-goal" value="4" min="1" max="16" onchange="Settings.save()" />
+            </div>
+          </div>
+          <div class="settings-group">
+            <h3>Data</h3>
+            <div class="setting-item">
+              <label>Storage Used</label>
+              <span id="setting-storage">Calculating...</span>
+            </div>
+            <div class="setting-item danger">
+              <label>Reset All Data</label>
+              <button class="btn btn-danger" onclick="Settings.resetAll()">Reset</button>
+            </div>
+          </div>
+          <div class="settings-group">
+            <h3>About</h3>
+            <div class="setting-item info">
+              <div>
+                <strong>Study Manager</strong><br/>
+                <small>Version 1.0.0</small><br/>
+                <small>A complete offline study management app</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav id="bottom-nav">
+      <button class="nav-btn active" data-screen="dashboard" onclick="App.navigate('dashboard')">
+        <span class="nav-icon">🏠</span><span class="nav-label">Home</span>
+      </button>
+      <button class="nav-btn" data-screen="sessions" onclick="App.navigate('sessions')">
+        <span class="nav-icon">📚</span><span class="nav-label">Study</span>
+      </button>
+      <button class="nav-btn" data-screen="pomodoro" onclick="App.navigate('pomodoro')">
+        <span class="nav-icon">🍅</span><span class="nav-label">Pomodoro</span>
+      </button>
+      <button class="nav-btn" data-screen="subjects" onclick="App.navigate('subjects')">
+        <span class="nav-icon">📖</span><span class="nav-label">Subjects</span>
+      </button>
+      <button class="nav-btn" data-screen="more" onclick="App.toggleMoreMenu()">
+        <span class="nav-icon">☰</span><span class="nav-label">More</span>
+      </button>
+    </nav>
+
+    <!-- More Menu Popup -->
+    <div id="more-menu" class="popup-menu hidden">
+      <button onclick="App.navigate('backlogs')">📋 Backlogs</button>
+      <button onclick="App.navigate('analytics')">📊 Analytics</button>
+      <button onclick="App.navigate('backup')">💾 Backup</button>
+      <button onclick="App.navigate('settings')">⚙️ Settings</button>
+    </div>
+
+    <!-- Modal Container -->
+    <div id="modal-overlay" class="modal-overlay hidden" onclick="App.closeModal(event)">
+      <div class="modal" id="modal-content" onclick="event.stopPropagation()">
+        <div class="modal-header">
+          <h3 id="modal-title">Modal</h3>
+          <button class="modal-close" onclick="App.hideModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- PWA Install Banner -->
+    <div id="install-banner" class="install-banner hidden">
+      <div class="install-banner-content">
+        <img src="icons/icon-72.png" alt="Study Manager" class="install-icon" />
+        <div class="install-text">
+          <strong>Install Study Manager</strong>
+          <small>Add to home screen for the best experience</small>
+        </div>
+        <button class="btn btn-primary btn-sm" id="install-btn" onclick="App.installPWA()">Install</button>
+        <button class="icon-btn" onclick="App.dismissInstall()">&times;</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('SW registered'))
+          .catch(err => console.log('SW registration failed:', err));
+      });
+    }
+  </script>
+</body>
+</html>
